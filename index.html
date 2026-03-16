@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ТТХ БПЛА: Методичка + Тест</title>
+    <style>
+        /* Глобальный сброс */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { 
+            height: 100%; 
+            overflow: hidden; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #1a1a1a !important;
+        }
+
+        /* Главный контейнер */
+        .app-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw !important;
+            height: 100vh !important;
+            display: flex;
+            flex-direction: column; 
+            overflow: hidden;
+            background-color: #1a1a1a !important;
+            background-image: 
+                linear-gradient(rgba(100, 100, 100, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(100, 100, 100, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* HEADER */
+        header {
+            width: 100%;
+            height: 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 30px;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .logo-placeholder {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: transparent;
+            overflow: hidden;
+        }
+
+        /* ОСНОВНОЙ КОНТЕНТ (СЛАЙДЫ) */
+        main {
+            flex: 1;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            padding: 10px 40px 40px 40px; 
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            text-align: center;
+            box-sizing: border-box;
+            overflow-y: auto; 
+            -webkit-overflow-scrolling: touch; 
+            touch-action: pan-y; 
+        }
+
+        .slide.active { display: flex; }
+
+        /* Заголовки */
+        .slide h1, .slide h2 { color: #ffffff; text-transform: uppercase; margin: 0; }
+        .slide h1 { font-size: 2.2rem; font-weight: bold; margin-bottom: 5px; margin-top: 10px; }
+        .slide h2 { font-size: 1.2rem; color: #aaaaaa; margin-bottom: 20px; }
+        
+        .methodical-posobie {
+            background-color: #c0392b;
+            color: #ffffff;
+            padding: 5px 20px;
+            border-radius: 5px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            margin-top: auto;
+        }
+
+        /* БЛОК ДЛЯ ТЕКСТА И ФОТО */
+        .content-wrapper {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            width: 100%;
+            max-width: 950px;
+        }
+
+        .text-block { flex: 1; min-width: 350px; }
+
+        .ttx-list {
+            text-align: left;
+            list-style: none;
+            background-color: rgba(0,0,0,0.5);
+            padding: 20px 30px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            width: 100%;
+        }
+
+        .ttx-list li {
+            font-size: 1.1rem;
+            color: #dddddd;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+        }
+        .ttx-list li:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .ttx-list b { color: #ffffff; display: inline-block; width: 200px; }
+
+        .image-container {
+            flex: 1;
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 4/3;
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 2px dashed #444;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        .image-container img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: contain; 
+            display: block; 
+            color: #888; 
+            text-align: center;
+            line-height: 250px; 
+            font-size: 1rem;
+            background-color: #222;
+        }
+
+        /* ГОРИЗОНТАЛЬНАЯ ЛЕНТА (ВНИЗУ) */
+        .bottom-tabs {
+            flex-shrink: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            overflow-x: auto;
+            white-space: nowrap;
+            background-color: #111111;
+            border-top: 1px solid #333333;
+            border-bottom: 1px solid #333333;
+            padding: 0 10px;
+            scrollbar-width: none; 
+            transition: opacity 0.3s;
+            -webkit-overflow-scrolling: touch; 
+            touch-action: pan-x; 
+        }
+        .bottom-tabs::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            flex: 0 0 auto;
+            background: transparent;
+            color: #888888;
+            border: none;
+            padding: 15px 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            font-weight: bold;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn:hover { color: #ffffff; }
+
+        .tab-btn.active {
+            color: #ffffff;
+            border-bottom: 3px solid #c0392b;
+            background-color: rgba(192, 57, 43, 0.1);
+        }
+
+        /* FOOTER */
+        footer {
+            flex-shrink: 0;
+            width: 100%;
+            min-height: 60px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 10px 30px;
+            z-index: 10;
+            background-color: #1a1a1a;
+            transition: opacity 0.3s;
+        }
+
+        .navigation-controls { display: flex; align-items: center; gap: 10px; transition: opacity 0.3s; }
+        .nav-btn {
+            background-color: #2a2a2a; color: #ffffff; border: 1px solid #4a4a4a; padding: 5px 12px; cursor: pointer; border-radius: 5px; transition: all 0.2s;
+        }
+        .nav-btn:hover { background-color: #c0392b; border-color: #c0392b; }
+        .nav-btn:disabled { opacity: 0.3; cursor: default; }
+        .slide-counter { color: #aaaaaa; font-size: 0.9rem; margin-right: 15px; }
+
+        /* СТИЛИ ДЛЯ ТЕСТА */
+        .quiz-container { width: 100%; max-width: 600px; margin: auto; padding: 20px; }
+        .quiz-timer-bar-bg { width: 100%; height: 10px; background: #333; border-radius: 5px; margin-top: 15px; margin-bottom: 25px; overflow: hidden; }
+        .quiz-timer-bar { height: 100%; width: 100%; background: #c0392b; transition: width 1s linear; }
+        .quiz-question { font-size: 1.5rem; color: #fff; margin-bottom: 20px; text-align: left; }
+        .quiz-options { display: flex; flex-direction: column; gap: 12px; }
+        
+        .quiz-option { 
+            background: #222; border: 1px solid #444; color: #fff; padding: 15px 20px; 
+            border-radius: 8px; font-size: 1.1rem; cursor: pointer; text-align: left; transition: 0.2s;
+        }
+        .quiz-option:hover { background: #333; border-color: #c0392b; }
+        
+        /* Стили для правильных/неправильных ответов */
+        .quiz-option.correct { background: #27ae60 !important; border-color: #2ecc71 !important; color: #fff !important; }
+        .quiz-option.wrong { background: #c0392b !important; border-color: #e74c3c !important; color: #fff !important; }
+
+        .quiz-result-text { font-size: 2.5rem; color: #c0392b; margin-top: 20px; font-weight: bold; }
+        
+        /* Поле ввода позывного */
+        .callsign-input {
+            width: 100%;
+            max-width: 300px;
+            padding: 12px 15px;
+            border-radius: 5px;
+            border: 2px solid #444;
+            background: #222;
+            color: #fff;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .callsign-input:focus { border-color: #c0392b; }
+        .callsign-input.error { border-color: #ff4d4d; animation: shake 0.4s; }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* АДАПТАЦИЯ ПОД ТЕЛЕФОНЫ */
+        @media (max-width: 768px) {
+            header { padding: 10px 15px; height: 50px; }
+            .logo-placeholder { width: 30px; height: 30px; font-size: 0.6rem; }
+            .slide { padding: 10px 15px 30px 15px; justify-content: flex-start; }
+            .slide h1 { font-size: 1.6rem; margin-top: 5px; }
+            .slide h2 { font-size: 1rem; margin-bottom: 15px; }
+            .content-wrapper { flex-direction: column; gap: 15px; }
+            .text-block { width: 100%; min-width: auto; }
+            .ttx-list { padding: 12px; }
+            .ttx-list b { width: auto; display: block; color: #aaaaaa; font-size: 0.85rem; }
+            .ttx-list li { font-size: 1rem; margin-bottom: 8px; }
+            .image-container { max-width: 100%; aspect-ratio: 16/9; }
+            .image-container img { line-height: 200px; }
+            .tab-btn { padding: 12px 15px; font-size: 0.8rem; }
+            footer { padding: 10px 15px; justify-content: center; }
+            .quiz-question { font-size: 1.2rem; }
+            .quiz-option { padding: 12px 15px; font-size: 1rem; }
+        }
+    </style>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        
+        <header>
+            <div class="logo-placeholder">
+                <img src="https://image2url.com/r2/default/images/1773551850933-b905eb52-57c2-4d3d-a021-43f46e9e3a23.png" alt="Logo" style="height: 100%; width: 100%; object-fit: contain;">
+            </div>
+        </header>
+
+        <div id="progressBar" style="height: 3px; background: #c0392b; width: 0%; transition: width 0.3s ease; flex-shrink: 0;"></div>
+
+        <main>
+            <section class="slide active">
+                <div class="methodical-posobie">МЕТОДИЧЕСКОЕ ПОСОБИЕ</div>
+                <h1 style="margin-bottom: auto;">БПЛА ПРОТИВНИКА<br><span style="font-size: 1.5rem; color: #aaa;">СРЕДСТВА ОБНАРУЖЕНИЯ И ПОДАВЛЕНИЯ</span></h1>
+            </section>
+            
+            <section class="slide">
+                <h1>Лютый (АН-196)</h1>
+                <h2>Ударный БПЛА</h2>
+                <div class="content-wrapper">
+                    <div class="text-block">
+                        <ul class="ttx-list">
+                            <li><b>Размах крыльев:</b> 6.7 м</li>
+                            <li><b>Длина фюзеляжа:</b> 4.4 м</li>
+                            <li><b>Макс. скорость:</b> 200 км/ч</li>
+                            <li><b>Дальность полёта:</b> до 2000 км</li>
+                            <li><b>Взлетная масса:</b> 300 кг</li>
+                            <li><b>Боевая часть:</b> 50–75 кг</li>
+                        </ul>
+                    </div>
+                    <div class="image-container">
+                        <img src="https://image2url.com/r2/default/images/1773553339920-0669df37-26e4-4c3b-bec2-4b82d46ab3db.jpg" alt="Фото: Лютый">
+                    </div>
+                </div>
+            </section>
+
+            <section class="slide">
+                <h1>Mugin-5 Pro</h1>
+                <h2>Ударный (камикадзе)</h2>
+                <div class="content-wrapper">
+                    <div class="text-block">
+                        <ul class="ttx-list">
+                            <li><b>Размах крыльев:</b> 5.0 м</li>
+                            <li><b>Длина фюзеляжа:</b> 3.5 м</li>
+                            <li><b>Макс. скорость:</b> 150 км/ч</li>
+                            <li><b>Дальность полёта:</b> до 450-700 км</li>
+                            <li><b>Взлетная масса:</b> до 100 кг</li>
+                            <li><b>Боевая часть:</b> до 20 кг</li>
+                        </ul>
+                    </div>
+                    <div class="image-container">
+                        <img src="ВСТАВЬ_ССЫЛКУ_НА_ФОТО_MUGIN" alt="Фото: Mugin-5 Pro">
+                    </div>
+                </div>
+            </section>
+
+            <section class="slide">
+                <h1>Батяр</h1>
+                <h2>Ударный дрон-камикадзе</h2>
+                <div class="content-wrapper">
+                    <div class="text-block">
+                        <ul class="ttx-list">
+                            <li><b>Размах крыльев:</b> 2.0 м</li>
+                            <li><b>Длина фюзеляжа:</b> 2.5 м</li>
+                            <li><b>Макс. скорость:</b> 220 км/ч</li>
+                            <li><b>Дальность полёта:</b> более 800 км</li>
+                            <li><b>Взлетная масса:</b> 60 кг</li>
+                            <li><b>Боевая часть:</b> 18 кг</li>
+                        </ul>
+                    </div>
+                    <div class="image-container">
+                        <img src="ВСТАВЬ_ССЫЛКУ_НА_ФОТО_БАТЯР" alt="Фото: Батяр">
+                    </div>
+                </div>
+            </section>
+
+            <section class="slide">
+                <h1>ЦЕСНА</h1>
+                <h2>(Ударный дрон)</h2>
+                <div class="content-wrapper">
+                    <div class="text-block">
+                        <ul class="ttx-list">
+                            <li><b>Размах крыльев:</b> 11.58 м</li>
+                            <li><b>Длина фюзеляжа:</b> 9.07 м</li>
+                            <li><b>Макс. скорость:</b> 320 км/ч</li>
+                            <li><b>Дальность полёта:</b> 1600 км</li>
+                            <li><b>Взлетная масса:</b> 1400 кг</li>
+                            <li><b>Боевая часть:</b> 300 кг</li>
+                        </ul>
+                    </div>
+                    <div class="image-container">
+                        <img src="ВСТАВЬ_ССЫЛКУ_НА_ФОТО_ЦЕСНА" alt="Фото: Цесна">
+                    </div>
+                </div>
+            </section>
+
+            <section class="slide">
+                <h1>FP-1</h1>
+                <h2>Ударный дрон</h2>
+                <div class="content-wrapper">
+                    <div class="text-block">
+                        <ul class="ttx-list">
+                            <li><b>Размах крыльев:</b> 6 м</li>
+                            <li><b>Длина фюзеляжа:</b> 3.85 м</li>
+                            <li><b>Макс. скорость:</b> 200 км/ч</li>
+                            <li><b>Дальность полёта:</b> 1600 км</li>
+                            <li><b>Взлетная масса:</b> 200-300 кг</li>
+                            <li><b>Боевая часть:</b> от 60 до 120 кг</li>
+                        </ul>
+                    </div>
+                    <div class="image-container">
+                        <img src="ВСТАВЬ_ССЫЛКУ_НА_ФОТО_FP1" alt="Фото: FP-1">
+                    </div>
+                </div>
+            </section>
+
+            <section class="slide">
+                <h1>FP-2</h1>
+                <h2>Ударный дрон</h2>
+                <div class="content-wrapper">
+                    <div class="text-block">
+                        <ul class="ttx-list">
+                            <li><b>Размах крыльев:</b> 5 м</li>
+                            <li><b>Длина фюзеляжа:</b> 3 м</li>
+                            <li><b>Макс. скорость:</b> 150 км/ч</li>
+                            <li><b>Дальность полёта:</b> 200 км</li>
+                            <li><b>Взлетная масса:</b> 350 кг</li>
+                            <li><b>Боевая часть:</b> 105 кг</li>
+                        </ul>
+                    </div>
+                    <div class="image-container">
+                        <img src="ВСТАВЬ_ССЫЛКУ_НА_ФОТО_FP2" alt="Фото: FP-2">
+                    </div>
+                </div>
+            </section>
+
+            <section class="slide">
+                <h1>PD-1</h1>
+                <h2>Ударный дрон</h2>
+                <div class="content-wrapper">
+                    <div class="text-block">
+                        <ul class="ttx-list">
+                            <li><b>Размах крыльев:</b> 3.2 м</li>
+                            <li><b>Длина фюзеляжа:</b> 3 м</li>
+                            <li><b>Макс. скорость:</b> 140 км/ч</li>
+                            <li><b>Дальность полёта:</b> 900 км</li>
+                            <li><b>Взлетная масса:</b> 40 кг</li>
+                            <li><b>Боевая часть:</b> до 10 кг (нагрузка)</li>
+                        </ul>
+                    </div>
+                    <div class="image-container">
+                        <img src="ВСТАВЬ_ССЫЛКУ_НА_ФОТО_PD1" alt="Фото: PD-1">
+                    </div>
+                </div>
+            </section>
+
+            <section class="slide">
+                <h1>PD-2</h1>
+                <h2>Ударный бпла</h2>
+                <div class="content-wrapper">
+                    <div class="text-block">
+                        <ul class="ttx-list">
+                            <li><b>Размах крыльев:</b> 5.0 м</li>
+                            <li><b>Длина фюзеляжа:</b> 2.8 м</li>
+                            <li><b>Макс. скорость:</b> 140 км/ч</li>
+                            <li><b>Дальность полёта:</b> 1000 км</li>
+                            <li><b>Взлетная масса:</b> 55 кг</li>
+                            <li><b>Боевая часть:</b> до 19 кг (нагрузка)</li>
+                        </ul>
+                    </div>
+                    <div class="image-container">
+                        <img src="ВСТАВЬ_ССЫЛКУ_НА_ФОТО_PD2" alt="Фото: PD-2">
+                    </div>
+                </div>
+            </section>
+
+            <section class="slide">
+                <h1>Leleka-100</h1>
+                <h2>БПЛА Разведчик</h2>
+                <div class="content-wrapper">
+                    <div class="text-block">
+                        <ul class="ttx-list">
+                            <li><b>Размах крыльев:</b> 2 м</li>
+                            <li><b>Длина фюзеляжа:</b> 1.14 м</li>
+                            <li><b>Макс. скорость:</b> 120 км/ч</li>
+                            <li><b>Дальность полёта:</b> 220 км</li>
+                            <li><b>Взлетная масса:</b> 7.22 кг</li>
+                            <li><b>Боевая часть:</b> Нет </li>
+                        </ul>
+                    </div>
+                    <div class="image-container">
+                        <img src="ВСТАВЬ_ССЫЛКУ_НА_ФОТО_LELEKA" alt="Фото: Leleka-100">
+                    </div>
+                </div>
+            </section>
+
+            <section class="slide">
+                <h1>Mini Shark</h1>
+                <h2>Легкий разведчик</h2>
+                <div class="content-wrapper">
+                    <div class="text-block">
+                        <ul class="ttx-list">
+                            <li><b>Размах крыльев:</b> 2.6 м</li>
+                            <li><b>Длина фюзеляжа:</b> 1.25 м</li>
+                            <li><b>Макс. скорость:</b> 120 км/ч</li>
+                            <li><b>Дальность полёта:</b> 120 км</li>
+                            <li><b>Взлетная масса:</b> до 5 кг</li>
+                            <li><b>Боевая часть:</b> Нет </li>
+                        </ul>
+                    </div>
+                    <div class="image-container">
+                        <img src="ВСТАВЬ_ССЫЛКУ_НА_ФОТО_SHARK" alt="Фото: Mini Shark">
+                    </div>
+                </div>
+            </section>
+
+            <section class="slide">
+                <h1>Дартс (Darts)</h1>
+                <h2>Ударный бпла</h2>
+                <div class="content-wrapper">
+                    <div class="text-block">
+                        <ul class="ttx-list">
+                            <li><b>Размах крыльев:</b> 1.9 м</li>
+                            <li><b>Длина фюзеляжа:</b> 1.5 м</li>
+                            <li><b>Макс. скорость:</b> 160 км/ч</li>
+                            <li><b>Дальность полёта:</b> 50 км</li>
+                            <li><b>Взлетная масса:</b> 12 кг</li>
+                            <li><b>Боевая часть:</b> 3.6 кг</li>
+                        </ul>
+                    </div>
+                    <div class="image-container">
+                        <img src="ВСТАВЬ_ССЫЛКУ_НА_ФОТО_DARTS" alt="Фото: Дартс">
+                    </div>
+                </div>
+            </section>
+
+            <section class="slide">
+                <h1>БАБА-ЯГА</h1>
+                <h2>Тяжелый мультикоптер</h2>
+                <div class="content-wrapper">
+                    <div class="text-block">
+                        <ul class="ttx-list">
+                            <li><b>Высота полета:</b> 500-1000 м</li>
+                            <li><b>Устойчивость к рэб:</b> Высокая</li>
+                            <li><b>Максимальная скорость:</b> 80 км/ч</li>
+                            <li><b>Дальность полета:</b> 50 км</li>
+                            <li><b>Взлетная масса:</b> 80 кг</li>
+                            <li><b>Время полета:</b> 3 ч</li>
+                            <li><b>Боевая часть:</b> 50 кг</li>
+                        </ul>
+                    </div>
+                    <div class="image-container">
+                        <img src="ВСТАВЬ_ССЫЛКУ_НА_ФОТО_BABAYAGA" alt="Фото: Баба-Яга">
+                    </div>
+                </div>
+            </section>
+
+            <section class="slide">
+                <h1>FPV-ДРОН</h1>
+                <h2>Легкий мультикоптер</h2>
+                <div class="content-wrapper">
+                    <div class="text-block">
+                        <ul class="ttx-list">
+                            <li><b>Высота полета:</b> 5 км</li>
+                            <li><b>Устойчивость к рэб:</b> Низкая</li>
+                            <li><b>Максимальная скорость:</b> 220 км/ч</li>
+                            <li><b>Дальность полета:</b> 12 км</li>
+                            <li><b>Взлетная масса:</b> 2 кг</li>
+                            <li><b>Время полета:</b> до 30 мин</li>
+                            <li><b>Боевая часть:</b> до 5 кг</li>
+                        </ul>
+                    </div>
+                    <div class="image-container">
+                        <img src="ВСТАВЬ_ССЫЛКУ_НА_ФОТО_FPV" alt="Фото: FPV-Дрон">
+                    </div>
+                </div>
+            </section>
+
+            <section class="slide">
+                <div class="quiz-container" id="quizIntro">
+                    <h1 style="color: #c0392b;">ТЕСТИРОВАНИЕ</h1>
+                    <h2>Выберите режим</h2>
+                    <input type="text" id="callsignInput" class="callsign-input" placeholder="Введите позывной" autocomplete="off">
+                    <br>
+                    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                        <button class="nav-btn" style="font-size: 1rem; padding: 12px 20px; background: #2a2a2a; border: 1px solid #4a4a4a;" onclick="startQuiz('practice')">ПРОБНЫЙ (10)</button>
+                        <button class="nav-btn" style="font-size: 1rem; padding: 12px 20px; background: #c0392b; border: none;" onclick="startQuiz('final')">ИТОГОВЫЙ (15)</button>
+                    </div>
+                </div>
+
+                <div class="quiz-container" id="quizInfoFinal" style="display: none; text-align: center;">
+                    <h1 style="color: #c0392b;">ИТОГОВЫЙ ТЕСТ</h1>
+                    <p style="color: #fff; font-size: 1.1rem; margin: 20px 0; line-height: 1.5; background: rgba(0,0,0,0.5); padding: 20px; border-radius: 8px; border: 1px solid #333;">
+                        В итоговом тесте <b>15 вопросов</b>. <br><br>
+                        На каждый вопрос дается <b>10 секунд</b> на ответ. В случае, если не успели ответить, засчитывается как ошибка.<br><br>
+                        В итоговом тесте допускается <b>1 ошибка</b>.
+                    </p>
+                    <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                        <button class="nav-btn" style="font-size: 1rem; padding: 12px 20px; background: #2a2a2a; border: 1px solid #4a4a4a;" onclick="backToQuizIntro()">НАЗАД</button>
+                        <button class="nav-btn" style="font-size: 1rem; padding: 12px 20px; background: #c0392b; border: none;" onclick="launchQuiz('final')">ПОДТВЕРДИТЬ И НАЧАТЬ</button>
+                    </div>
+                </div>
+
+                <div class="quiz-container" id="quizActive" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span id="quizQuestionCount" style="color: #aaa;">Вопрос 1</span>
+                        <span id="quizTimerText" style="color: #ff4d4d; font-weight: bold; font-size: 1.2rem;">00:10</span>
+                    </div>
+                    <div class="quiz-timer-bar-bg"><div class="quiz-timer-bar" id="quizTimerBar"></div></div>
+                    
+                    <div class="quiz-question" id="quizQuestionText">Текст вопроса?</div>
+                    
+                    <div class="quiz-options" id="quizOptionsContainer">
+                        </div>
+                </div>
+
+                <div class="quiz-container" id="quizResult" style="display: none; text-align: center;">
+                    <h1>ТЕСТ ЗАВЕРШЕН</h1>
+                    <h2 style="color: #fff; margin-top: 10px;">Позывной: <span id="displayCallsign"></span></h2>
+                    <div class="quiz-result-text" id="quizScoreText">8/10</div>
+                    <p style="color: #aaa; margin-bottom: 30px; margin-top: 10px; font-size: 1.2rem;" id="quizVerdictText">Хороший результат!</p>
+                    
+                    <button id="sendBtn" class="nav-btn" style="font-size: 1.1rem; padding: 12px 20px; background: #c0392b; border: none; width: 100%; max-width: 300px; margin-bottom: 15px; display: none;" onclick="sendResultToAdmin()">ОТПРАВИТЬ РЕЗУЛЬТАТ</button>
+
+                    <button id="exitQuizBtn" class="nav-btn" style="font-size: 1.1rem; padding: 10px 20px; background: #2a2a2a;" onclick="exitQuiz()">Вернуться к методичке</button>
+                </div>
+            </section>
+        </main>
+
+        <nav class="bottom-tabs" id="bottomTabs">
+            <button class="tab-btn active" onclick="goToSlide(0)">Главная</button>
+            <button class="tab-btn" onclick="goToSlide(1)">Лютый</button>
+            <button class="tab-btn" onclick="goToSlide(2)">Mugin-5 Pro</button>
+            <button class="tab-btn" onclick="goToSlide(3)">Батяр</button>
+            <button class="tab-btn" onclick="goToSlide(4)">Цесна</button>
+            <button class="tab-btn" onclick="goToSlide(5)">FP-1</button>
+            <button class="tab-btn" onclick="goToSlide(6)">FP-2</button>
+            <button class="tab-btn" onclick="goToSlide(7)">PD-1</button>
+            <button class="tab-btn" onclick="goToSlide(8)">PD-2</button>
+            <button class="tab-btn" onclick="goToSlide(9)">Leleka 100</button>
+            <button class="tab-btn" onclick="goToSlide(10)">Mini Shark</button>
+            <button class="tab-btn" onclick="goToSlide(11)">Дартс</button>
+            <button class="tab-btn" onclick="goToSlide(12)">Баба-Яга</button>
+            <button class="tab-btn" onclick="goToSlide(13)">FPV-Дрон</button>
+            <button class="tab-btn" onclick="goToSlide(14)" style="color: #c0392b;">Тест</button>
+        </nav>
+
+        <footer>
+            <div class="navigation-controls" id="navControls">
+                <span class="slide-counter">1/15</span>
+                <button class="nav-btn prev" id="prevBtn" disabled>&#10094;</button>
+                <button class="nav-btn next" id="nextBtn">&#10095;</button>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        // --- БАЗОВАЯ НАВИГАЦИЯ ---
+        const slides = document.querySelectorAll('.slide');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const counterSpan = document.querySelector('.slide-counter');
+        
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+        let isQuizRunning = false; 
+
+        function goToSlide(index) {
+            if (isQuizRunning) return; 
+
+            slides[currentSlide].classList.remove('active');
+            tabBtns[currentSlide].classList.remove('active');
+            
+            currentSlide = index;
+            
+            slides[currentSlide].classList.add('active');
+            tabBtns[currentSlide].classList.add('active');
+            
+            tabBtns[currentSlide].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            
+            const progress = (currentSlide / (totalSlides - 1)) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+
+            updateNavigation();
+        }
+
+        function updateNavigation() {
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+            counterSpan.textContent = `${currentSlide + 1}/${totalSlides}`;
+        }
+
+        prevBtn.addEventListener('click', () => { if (currentSlide > 0 && !isQuizRunning) goToSlide(currentSlide - 1); });
+        nextBtn.addEventListener('click', () => { if (currentSlide < totalSlides - 1 && !isQuizRunning) goToSlide(currentSlide + 1); });
+
+        document.addEventListener('keydown', (event) => {
+            if (isQuizRunning) return;
+            if (event.key === 'ArrowRight' || event.key === ' ') {
+                if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+            } else if (event.key === 'ArrowLeft') {
+                if (currentSlide > 0) goToSlide(currentSlide - 1);
+            }
+        });
+
+        let touchstartX = 0, touchstartY = 0, touchendX = 0, touchendY = 0;
+
+        document.addEventListener('touchstart', e => { 
+            if (isQuizRunning) return;
+            if (!e.target.closest('.bottom-tabs')) { 
+                touchstartX = e.changedTouches[0].screenX; 
+                touchstartY = e.changedTouches[0].screenY; 
+            }
+        }, {passive: true});
+
+        document.addEventListener('touchend', e => { 
+            if (isQuizRunning) return;
+            if (!e.target.closest('.bottom-tabs')) { 
+                touchendX = e.changedTouches[0].screenX; 
+                touchendY = e.changedTouches[0].screenY; 
+                
+                let diffX = touchstartX - touchendX;
+                let diffY = touchstartY - touchendY;
+                
+                if (Math.abs(diffX) > Math.abs(diffY)) {
+                    if (diffX > 50 && currentSlide < totalSlides - 1) goToSlide(currentSlide + 1); 
+                    if (diffX < -50 && currentSlide > 0) goToSlide(currentSlide - 1); 
+                }
+            }
+        });
+
+        updateNavigation(); 
+
+        // --- БОЛЬШАЯ БАЗА ВОПРОСОВ (без двигателей) ---
+        const allQuestionsBase = [
+            // Лютый
+            { q: "Какая максимальная скорость у БПЛА Лютый (АН-196)?", o: ["200 км/ч", "150 км/ч", "320 км/ч", "120 км/ч"], a: 0 },
+            { q: "Какая максимальная дальность полёта у БПЛА Лютый (АН-196)?", o: ["до 2000 км", "1000 км", "1600 км", "800 км"], a: 0 },
+            { q: "Взлетная масса БПЛА Лютый (АН-196) составляет:", o: ["300 кг", "100 кг", "60 кг", "1400 кг"], a: 0 },
+            { q: "Какая боевая часть у БПЛА Лютый (АН-196)?", o: ["50–75 кг", "18 кг", "300 кг", "105 кг"], a: 0 },
+            { q: "Какой размах крыльев у БПЛА Лютый (АН-196)?", o: ["6.7 м", "5.0 м", "11.58 м", "3.2 м"], a: 0 },
+            { q: "Какова длина фюзеляжа БПЛА Лютый (АН-196)?", o: ["4.4 м", "3.5 м", "2.5 м", "9.07 м"], a: 0 },
+
+            // Mugin-5 Pro
+            { q: "Какая максимальная скорость Mugin-5 Pro?", o: ["150 км/ч", "200 км/ч", "120 км/ч", "80 км/ч"], a: 0 },
+            { q: "Какая дальность полёта у Mugin-5 Pro?", o: ["до 450-700 км", "до 2000 км", "1600 км", "200 км"], a: 0 },
+            { q: "Взлетная масса Mugin-5 Pro составляет:", o: ["до 100 кг", "300 кг", "60 кг", "12 кг"], a: 0 },
+            { q: "Какая боевая часть у Mugin-5 Pro?", o: ["до 20 кг", "50–75 кг", "18 кг", "105 кг"], a: 0 },
+            { q: "Какой размах крыльев у Mugin-5 Pro?", o: ["5.0 м", "6.7 м", "2.0 м", "11.58 м"], a: 0 },
+            { q: "Какова длина фюзеляжа Mugin-5 Pro?", o: ["3.5 м", "4.4 м", "2.5 м", "9.07 м"], a: 0 },
+
+            // Батяр
+            { q: "Какая максимальная скорость у ударного дрона Батяр?", o: ["220 км/ч", "150 км/ч", "320 км/ч", "160 км/ч"], a: 0 },
+            { q: "Какая дальность полёта у БПЛА Батяр?", o: ["более 800 км", "до 450-700 км", "200 км", "50 км"], a: 0 },
+            { q: "Взлетная масса ударного дрона Батяр?", o: ["60 кг", "100 кг", "40 кг", "12 кг"], a: 0 },
+            { q: "Какова боевая часть ударного дрона Батяр?", o: ["18 кг", "до 20 кг", "3.6 кг", "50 кг"], a: 0 },
+            { q: "Какой размах крыльев у БПЛА Батяр?", o: ["2.0 м", "5.0 м", "1.9 м", "3.2 м"], a: 0 },
+            { q: "Какова длина фюзеляжа у БПЛА Батяр?", o: ["2.5 м", "3.5 м", "1.5 м", "2.8 м"], a: 0 },
+
+            // ЦЕСНА
+            { q: "Максимальная скорость БПЛА ЦЕСНА?", o: ["320 км/ч", "220 км/ч", "200 км/ч", "150 км/ч"], a: 0 },
+            { q: "Какая дальность полёта у БПЛА ЦЕСНА?", o: ["1600 км", "до 2000 км", "более 800 км", "900 км"], a: 0 },
+            { q: "Взлетная масса БПЛА ЦЕСНА?", o: ["1400 кг", "300 кг", "350 кг", "80 кг"], a: 0 },
+            { q: "Боевая часть БПЛА ЦЕСНА составляет:", o: ["300 кг", "120 кг", "105 кг", "75 кг"], a: 0 },
+            { q: "Какой размах крыльев у БПЛА ЦЕСНА?", o: ["11.58 м", "6.7 м", "5.0 м", "6 м"], a: 0 },
+            { q: "Длина фюзеляжа БПЛА ЦЕСНА составляет:", o: ["9.07 м", "4.4 м", "3.85 м", "3 м"], a: 0 },
+
+            // FP-1
+            { q: "Максимальная скорость ударного дрона FP-1?", o: ["200 км/ч", "150 км/ч", "140 км/ч", "220 км/ч"], a: 0 },
+            { q: "Какая дальность полёта у FP-1?", o: ["1600 км", "200 км", "900 км", "50 км"], a: 0 },
+            { q: "Взлетная масса FP-1 составляет:", o: ["200-300 кг", "350 кг", "100 кг", "60 кг"], a: 0 },
+            { q: "Какая боевая часть у ударного дрона FP-1?", o: ["от 60 до 120 кг", "105 кг", "50 кг", "18 кг"], a: 0 },
+            { q: "Какой размах крыльев у ударного дрона FP-1?", o: ["6 м", "5 м", "3.2 м", "1.9 м"], a: 0 },
+            { q: "Какова длина фюзеляжа FP-1?", o: ["3.85 м", "3 м", "2.8 м", "1.5 м"], a: 0 },
+
+            // FP-2
+            { q: "Максимальная скорость FP-2?", o: ["150 км/ч", "200 км/ч", "140 км/ч", "220 км/ч"], a: 0 },
+            { q: "Дальность полёта ударного дрона FP-2?", o: ["200 км", "1600 км", "900 км", "500 км"], a: 0 },
+            { q: "Взлетная масса дрона FP-2?", o: ["350 кг", "200-300 кг", "100 кг", "60 кг"], a: 0 },
+            { q: "Какая боевая часть у FP-2?", o: ["105 кг", "от 60 до 120 кг", "18 кг", "до 20 кг"], a: 0 },
+            { q: "Размах крыльев у БПЛА FP-2?", o: ["5 м", "6 м", "3.2 м", "2.0 м"], a: 0 },
+            { q: "Какова длина фюзеляжа FP-2?", o: ["3 м", "3.85 м", "2.8 м", "2.5 м"], a: 0 },
+
+            // PD-1
+            { q: "Какая максимальная скорость у БПЛА PD-1?", o: ["140 км/ч", "150 км/ч", "200 км/ч", "120 км/ч"], a: 0 },
+            { q: "Какая дальность полёта у PD-1?", o: ["900 км", "1000 км", "220 км", "120 км"], a: 0 },
+            { q: "Взлетная масса PD-1?", o: ["40 кг", "55 кг", "60 кг", "12 кг"], a: 0 },
+            { q: "Боевая часть PD-1?", o: ["до 10 кг (нагрузка)", "до 19 кг (нагрузка)", "18 кг", "3.6 кг"], a: 0 },
+            { q: "Какой размах крыльев у PD-1?", o: ["3.2 м", "5.0 м", "2.0 м", "2.6 м"], a: 0 },
+            { q: "Длина фюзеляжа PD-1?", o: ["3 м", "2.8 м", "1.14 м", "1.25 м"], a: 0 },
+
+            // PD-2
+            { q: "Максимальная скорость БПЛА PD-2?", o: ["140 км/ч", "150 км/ч", "160 км/ч", "120 км/ч"], a: 0 },
+            { q: "Дальность полёта PD-2?", o: ["1000 км", "900 км", "1600 км", "2000 км"], a: 0 },
+            { q: "Взлетная масса PD-2?", o: ["55 кг", "40 кг", "100 кг", "60 кг"], a: 0 },
+            { q: "Какая боевая часть у PD-2?", o: ["до 19 кг (нагрузка)", "до 10 кг (нагрузка)", "18 кг", "50 кг"], a: 0 },
+            { q: "Какой размах крыльев у PD-2?", o: ["5.0 м", "3.2 м", "6.7 м", "2.6 м"], a: 0 },
+            { q: "Какова длина фюзеляжа PD-2?", o: ["2.8 м", "3 м", "3.5 м", "2.5 м"], a: 0 },
+
+            // Leleka-100
+            { q: "Максимальная скорость БПЛА Leleka-100?", o: ["120 км/ч", "140 км/ч", "160 км/ч", "80 км/ч"], a: 0 },
+            { q: "Дальность полёта БПЛА Leleka-100?", o: ["220 км", "120 км", "50 км", "900 км"], a: 0 },
+            { q: "Взлетная масса Leleka-100?", o: ["7.22 кг", "до 5 кг", "12 кг", "40 кг"], a: 0 },
+            { q: "Боевая часть БПЛА Leleka-100?", o: ["Нет", "3.6 кг", "до 5 кг", "до 10 кг (нагрузка)"], a: 0 },
+            { q: "Размах крыльев у Leleka-100?", o: ["2 м", "1.9 м", "2.6 м", "3.2 м"], a: 0 },
+            { q: "Длина фюзеляжа разведчика Leleka-100?", o: ["1.14 м", "1.25 м", "1.5 м", "2.5 м"], a: 0 },
+
+            // Mini Shark
+            { q: "Максимальная скорость Mini Shark?", o: ["120 км/ч", "160 км/ч", "140 км/ч", "80 км/ч"], a: 0 },
+            { q: "Дальность полёта Mini Shark?", o: ["120 км", "220 км", "50 км", "12 км"], a: 0 },
+            { q: "Взлетная масса Mini Shark?", o: ["до 5 кг", "7.22 кг", "12 кг", "2 кг"], a: 0 },
+            { q: "Какая боевая часть у разведчика Mini Shark?", o: ["Нет", "до 5 кг", "3.6 кг", "до 10 кг"], a: 0 },
+            { q: "Размах крыльев Mini Shark?", o: ["2.6 м", "2 м", "1.9 м", "3.2 м"], a: 0 },
+            { q: "Длина фюзеляжа Mini Shark?", o: ["1.25 м", "1.14 м", "1.5 м", "2.5 м"], a: 0 },
+
+            // Дартс (Darts)
+            { q: "Максимальная скорость Дартс (Darts)?", o: ["160 км/ч", "120 км/ч", "220 км/ч", "80 км/ч"], a: 0 },
+            { q: "Дальность полёта БПЛА Дартс (Darts)?", o: ["50 км", "120 км", "200 км", "12 км"], a: 0 },
+            { q: "Взлетная масса Дартс (Darts)?", o: ["12 кг", "80 кг", "5 кг", "2 кг"], a: 0 },
+            { q: "Боевая часть БПЛА Дартс (Darts)?", o: ["3.6 кг", "5 кг", "10 кг", "18 кг"], a: 0 },
+            { q: "Размах крыльев БПЛА Дартс (Darts)?", o: ["1.9 м", "2.6 м", "2 м", "3.2 м"], a: 0 },
+            { q: "Длина фюзеляжа Дартс (Darts)?", o: ["1.5 м", "1.25 м", "1.14 м", "2.5 м"], a: 0 },
+
+            // БАБА-ЯГА
+            { q: "Какая максимальная скорость у тяжелого мультикоптера БАБА-ЯГА?", o: ["80 км/ч", "120 км/ч", "160 км/ч", "220 км/ч"], a: 0 },
+            { q: "Какая дальность полёта у БАБА-ЯГА?", o: ["50 км", "12 км", "120 км", "200 км"], a: 0 },
+            { q: "Взлетная масса БАБА-ЯГА?", o: ["80 кг", "12 кг", "60 кг", "100 кг"], a: 0 },
+            { q: "Боевая часть БАБА-ЯГА?", o: ["50 кг", "до 5 кг", "18 кг", "3.6 кг"], a: 0 },
+            { q: "Высота полета мультикоптера БАБА-ЯГА?", o: ["500-1000 м", "5 км", "до 200 м", "2000 м"], a: 0 },
+            { q: "Время полета БАБА-ЯГА?", o: ["3 ч", "до 30 мин", "1 ч", "5 ч"], a: 0 },
+            { q: "Устойчивость к РЭБ у БАБА-ЯГА?", o: ["Высокая", "Низкая", "Средняя", "Абсолютная"], a: 0 },
+
+            // FPV-ДРОН
+            { q: "Какая максимальная скорость у FPV-ДРОН?", o: ["220 км/ч", "160 км/ч", "80 км/ч", "320 км/ч"], a: 0 },
+            { q: "Какая дальность полёта у FPV-ДРОН?", o: ["12 км", "50 км", "120 км", "200 км"], a: 0 },
+            { q: "Взлетная масса FPV-ДРОН?", o: ["2 кг", "5 кг", "12 кг", "80 кг"], a: 0 },
+            { q: "Боевая часть FPV-ДРОН?", o: ["до 5 кг", "3.6 кг", "18 кг", "50 кг"], a: 0 },
+            { q: "Высота полета FPV-ДРОН?", o: ["5 км", "500-1000 м", "2 км", "10 км"], a: 0 },
+            { q: "Время полета FPV-ДРОН?", o: ["до 30 мин", "1 ч", "3 ч", "2 ч"], a: 0 },
+            { q: "Устойчивость к РЭБ у FPV-ДРОН?", o: ["Низкая", "Высокая", "Средняя", "Абсолютная"], a: 0 }
+        ];
+
+        let selectedQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timerInterval;
+        let timeLeft = 10;
+        
+        let userCallsign = "";
+        let quizMode = 'practice'; 
+        let totalQuizQuestions = 10;
+
+        const callsignInput = document.getElementById('callsignInput');
+        const bottomTabs = document.getElementById('bottomTabs');
+        const navControls = document.getElementById('navControls');
+        const quizIntro = document.getElementById('quizIntro');
+        const quizInfoFinal = document.getElementById('quizInfoFinal');
+        const quizActive = document.getElementById('quizActive');
+        const quizResult = document.getElementById('quizResult');
+        
+        function shuffleArray(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // Первичное нажатие кнопки выбора режима
+        function startQuiz(mode) {
+            userCallsign = callsignInput.value.trim();
+            if (!userCallsign) {
+                callsignInput.classList.add('error');
+                setTimeout(() => callsignInput.classList.remove('error'), 400);
+                return;
+            }
+
+            if (mode === 'final') {
+                quizIntro.style.display = 'none';
+                quizInfoFinal.style.display = 'block';
+            } else {
+                launchQuiz('practice');
+            }
+        }
+
+        // Возврат из предупреждения итогового теста
+        function backToQuizIntro() {
+            quizInfoFinal.style.display = 'none';
+            quizIntro.style.display = 'block';
+        }
+
+        // Непосредственный запуск теста
+        function launchQuiz(mode) {
+            quizMode = mode;
+            totalQuizQuestions = (mode === 'practice') ? 10 : 15;
+
+            isQuizRunning = true; 
+            bottomTabs.style.opacity = '0'; 
+            navControls.style.opacity = '0';
+            setTimeout(() => {
+                bottomTabs.style.visibility = 'hidden';
+                navControls.style.visibility = 'hidden';
+            }, 300);
+
+            let copiedBase = JSON.parse(JSON.stringify(allQuestionsBase));
+            let shuffledBase = shuffleArray(copiedBase);
+            selectedQuestions = shuffledBase.slice(0, totalQuizQuestions); 
+
+            selectedQuestions.forEach(q => {
+                let correctAnswerText = q.o[q.a]; 
+                q.o = shuffleArray(q.o); 
+                q.a = q.o.indexOf(correctAnswerText); 
+            });
+
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            quizIntro.style.display = 'none';
+            quizInfoFinal.style.display = 'none';
+            quizResult.style.display = 'none';
+            quizActive.style.display = 'block';
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            clearInterval(timerInterval);
+            timeLeft = 10;
+            
+            const q = selectedQuestions[currentQuestionIndex];
+            document.getElementById('quizQuestionCount').textContent = `Вопрос ${currentQuestionIndex + 1}/${totalQuizQuestions}`;
+            document.getElementById('quizQuestionText').textContent = q.q;
+            
+            const optionsContainer = document.getElementById('quizOptionsContainer');
+            optionsContainer.innerHTML = ''; 
+            
+            q.o.forEach((optionText, index) => {
+                const btn = document.createElement('div');
+                btn.className = 'quiz-option';
+                btn.textContent = optionText;
+                btn.onclick = (e) => handleAnswer(index, e.target);
+                optionsContainer.appendChild(btn);
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            const timerText = document.getElementById('quizTimerText');
+            const timerBar = document.getElementById('quizTimerBar');
+            
+            timerText.textContent = `00:10`;
+            timerBar.style.transition = 'none';
+            timerBar.style.width = '100%';
+            
+            setTimeout(() => {
+                timerBar.style.transition = 'width 10s linear';
+                timerBar.style.width = '0%';
+            }, 50);
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerText.textContent = `00:0${timeLeft}`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout(); 
+                }
+            }, 1000);
+        }
+
+        function handleTimeout() {
+            const optionsContainer = document.getElementById('quizOptionsContainer');
+            const allBtns = optionsContainer.querySelectorAll('.quiz-option');
+            allBtns.forEach(b => b.style.pointerEvents = 'none'); 
+
+            if (quizMode === 'practice') {
+                const correctIndex = selectedQuestions[currentQuestionIndex].a;
+                allBtns[correctIndex].classList.add('correct');
+            }
+
+            const timeoutMsg = document.createElement('div');
+            timeoutMsg.style.color = '#ff4d4d';
+            timeoutMsg.style.fontSize = '1.2rem';
+            timeoutMsg.style.fontWeight = 'bold';
+            timeoutMsg.style.textAlign = 'center';
+            timeoutMsg.style.padding = '10px';
+            timeoutMsg.style.marginTop = '10px';
+            timeoutMsg.style.backgroundColor = 'rgba(192, 57, 43, 0.2)';
+            timeoutMsg.style.borderRadius = '8px';
+            timeoutMsg.style.border = '1px solid #c0392b';
+            timeoutMsg.textContent = '⏱ Время вышло! Ошибка.';
+            optionsContainer.appendChild(timeoutMsg);
+
+            setTimeout(() => {
+                nextQuestion();
+            }, 1500); 
+        }
+
+        function handleAnswer(selectedIndex, btnElement) {
+            clearInterval(timerInterval);
+            
+            const optionsContainer = document.getElementById('quizOptionsContainer');
+            const allBtns = optionsContainer.querySelectorAll('.quiz-option');
+            
+            allBtns.forEach(b => b.style.pointerEvents = 'none');
+            
+            const correctIndex = selectedQuestions[currentQuestionIndex].a;
+
+            if (selectedIndex === correctIndex) {
+                score++;
+                btnElement.classList.add('correct');
+            } else {
+                btnElement.classList.add('wrong');
+                if (quizMode === 'practice') {
+                    allBtns[correctIndex].classList.add('correct'); 
+                }
+            }
+
+            setTimeout(() => {
+                nextQuestion();
+            }, 1500);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < selectedQuestions.length) {
+                showQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        // --- ФУНКЦИЯ ЗАВЕРШЕНИЯ (С ПЕРЕХВАТОМ ЛОГИНА) ---
+        function finishQuiz() {
+    quizActive.style.display = 'none';
+    quizResult.style.display = 'block';
+    
+    document.getElementById('displayCallsign').textContent = userCallsign;
+    
+    const scoreTextEl = document.getElementById('quizScoreText');
+    scoreTextEl.textContent = `${score}/${totalQuizQuestions}`;
+    
+    const sendBtn = document.getElementById('sendBtn');
+    const exitBtn = document.getElementById('exitQuizBtn'); // Находим нашу кнопку выхода
+
+    let verdict = "";
+    let verdictColor = "";
+
+    // Получаем данные из Телеграм
+    let tgUsername = "Скрыт";
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+        let user = window.Telegram.WebApp.initDataUnsafe.user;
+        tgUsername = user.username ? `@${user.username}` : user.first_name;
+    }
+
+    if (quizMode === 'practice') {
+        // В ПРОБНОМ ТЕСТЕ
+        verdict = "Пробный тест завершен. Повторите ТТХ и переходите к итоговому тесту.";
+        verdictColor = "#aaaaaa"; 
+        scoreTextEl.style.color = "#ffffff";
+        sendBtn.style.display = 'none';
+        exitBtn.style.display = 'inline-block'; // Кнопка выхода видна сразу
+    } else {
+        // В ИТОГОВОМ ТЕСТЕ
+        let isPassed = score >= totalQuizQuestions - 1;
+        
+        if (isPassed) {
+            verdict = "СДАЛ! ТТХ усвоены отлично.";
+            verdictColor = "#27ae60"; 
+            scoreTextEl.style.color = "#27ae60";
+        } else {
+            verdict = "НЕ СДАЛ. Допускается максимум 1 ошибка.";
+            verdictColor = "#ff4d4d"; 
+            scoreTextEl.style.color = "#c0392b";
+        }
+        
+        sendBtn.style.display = 'inline-block'; // Показываем кнопку отправки
+        exitBtn.style.display = 'none'; // СКРЫВАЕМ КНОПКУ ВЫХОДА
+        
+        // Формируем текст для отправки
+        window.finalResultText = `📋 ИТОГОВЫЙ ТЕСТ\n👤 ТГ: ${tgUsername}\n🏷 Позывной: ${userCallsign}\n🎯 Результат: ${score}/${totalQuizQuestions}\nВердикт: ${isPassed ? "СДАЛ ✅" : "НЕ СДАЛ ❌"}`;
+    }
+    
+    const verdictEl = document.getElementById('quizVerdictText');
+    verdictEl.textContent = verdict;
+    verdictEl.style.color = verdictColor;
+    verdictEl.style.fontWeight = "bold";
+
+    callsignInput.value = ""; 
+}
+        function exitQuiz() {
+            quizResult.style.display = 'none';
+            quizIntro.style.display = 'block';
+            quizInfoFinal.style.display = 'none';
+            
+            bottomTabs.style.visibility = 'visible';
+            navControls.style.visibility = 'visible';
+            bottomTabs.style.opacity = '1';
+            navControls.style.opacity = '1';
+            
+            isQuizRunning = false; 
+            goToSlide(0);
+        }
+
+        // --- ФУНКЦИЯ ОТПРАВКИ РЕЗУЛЬТАТОВ В ТЕЛЕГРАМ ---
+        function sendResultToAdmin() {
+    // ЗАМЕНИ НА СВОЙ ТОКЕН
+    const botToken = "8633817250:AAG3VoVFTZH5Dq5A014zQtv0iQoJEjx_pfA"; 
+    const chatId = "514353493"; 
+
+    const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+    
+    const btn = document.getElementById('sendBtn');
+    const exitBtn = document.getElementById('exitQuizBtn'); // Находим кнопку выхода
+    
+    btn.textContent = "Отправка...";
+    btn.disabled = true;
+
+    fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            chat_id: chatId,
+            text: window.finalResultText
+        })
+    })
+    .then(response => {
+        if(response.ok) {
+            btn.textContent = "УСПЕШНО ОТПРАВЛЕНО!";
+            btn.style.background = "#27ae60";
+            exitBtn.style.display = 'inline-block'; // КНОПКА ПОЯВЛЯЕТСЯ
+        } else {
+            btn.textContent = "ОШИБКА ОТПРАВКИ";
+            btn.style.background = "#ff4d4d";
+            btn.disabled = false;
+        }
+    })
+    .catch(err => {
+        btn.textContent = "ОШИБКА СЕТИ";
+        btn.disabled = false;
+    });
+}
+    </script>
+</body>
+</html>
